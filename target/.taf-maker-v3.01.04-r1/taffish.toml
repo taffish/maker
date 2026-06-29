@@ -1,0 +1,49 @@
+[package]
+name = "maker"
+kind = "tool"
+version = "3.01.04"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/maker"
+
+[command]
+name = "taf-maker"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/maker:3.01.04-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64"
+
+[meta]
+domain = "bio"
+categories = ["genomics", "gene-prediction", "genome-annotation", "eukaryotic-annotation"]
+keywords = ["MAKER", "genome annotation", "GFF3", "evidence-based annotation", "RepeatMasker", "SNAP", "AUGUSTUS", "Exonerate", "BLAST"]
+description = "MAKER 3 genome annotation pipeline runtime packaged from Bioconda with core helper tools for evidence-based eukaryotic genome annotation."
+
+[upstream]
+name = "MAKER"
+type = "github"
+repo = "Yandell-Lab/maker"
+homepage = "https://github.com/Yandell-Lab/maker"
+release_url = "https://github.com/Yandell-Lab/maker/tree/Version_3.01.04"
+downloads = "https://github.com/Yandell-Lab/maker/archive/refs/tags/Version_3.01.04.tar.gz; https://conda.anaconda.org/bioconda/linux-64/maker-3.01.04-pl5321h7b50bb2_0.tar.bz2"
+version = "3.01.04"
+license = "Academic/non-commercial MAKER terms; Artistic-2.0 or GPL terms stated upstream; commercial use requires a separate upstream license; bundled dependencies keep their own licenses"
+citation = "Cantarel et al. 2008, MAKER; Holt and Yandell 2011, MAKER2"
+doi = "10.1101/gr.6743907; 10.1186/1471-2105-12-491"
+pmid = "18025269; 22192575"
+watch = "tags"
+strip_prefix = "Version_"
+
+[smoke]
+backend = "docker"
+timeout = 300
+exist = ["maker", "maker2zff", "fasta_merge", "gff3_merge", "maker_map_ids", "maker_functional_fasta", "maker_functional_gff", "ipr_update_gff", "maker2eval_gtf", "maker2jbrowse", "perl", "mpiexec", "blastn", "makeblastdb", "exonerate", "RepeatMasker", "rmblastn", "snap", "augustus", "etraining"]
+test = ["maker -version 2>&1 | grep -Fx '3.01.04' >/dev/null", "maker -help 2>&1 | grep -F 'MAKER is a program that produces gene annotations' >/dev/null && maker -help 2>&1 | grep -F -- '-CTL' >/dev/null", "set -e; tmp=/tmp/taf-maker-ctl-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; cd \"$tmp\"; maker -CTL >/tmp/taf-maker-ctl.log 2>&1; test -s maker_opts.ctl; test -s maker_bopts.ctl; test -s maker_exe.ctl; grep -F 'genome=' maker_opts.ctl >/dev/null; grep -F 'protein=' maker_opts.ctl >/dev/null; grep -F 'blastn=' maker_exe.ctl >/dev/null; grep -F 'exonerate=' maker_exe.ctl >/dev/null; rm -rf \"$tmp\" /tmp/taf-maker-ctl.log", "mpiexec --version 2>&1 | grep -Ei 'HYDRA|MPICH|Open MPI' >/dev/null && blastn -version 2>&1 | grep -F 'blastn: 2.14.1+' >/dev/null && makeblastdb -version 2>&1 | grep -F 'makeblastdb: 2.14.1+' >/dev/null && { exonerate --version 2>&1 || true; } | grep -Ei 'exonerate|version' >/dev/null && { RepeatMasker -version 2>&1 || true; } | grep -Ei 'RepeatMasker|version' >/dev/null && rmblastn -version 2>&1 | grep -F 'rmblastn: 2.14.1+' >/dev/null && { snap 2>&1 || true; } | grep -F 'usage:' >/dev/null && { augustus --version 2>&1 || true; } | grep -Ei 'AUGUSTUS|version' >/dev/null", "set -e; tmp=/tmp/taf-maker-blast-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; cd \"$tmp\"; printf '>ctg1\\nACGTTGCAAGTCGATCGTACGATGCTAGCTAGGATCCGTTACGATCGATCGTAGCTAGCATCGGATCGAACGTAGC\\n' > tiny.fa; makeblastdb -in tiny.fa -dbtype nucl -out tinydb >/tmp/taf-maker-makeblastdb.log 2>&1; blastn -query tiny.fa -db tinydb -out blast.out -outfmt 6 -dust no -word_size 7 >/tmp/taf-maker-blastn.log 2>&1; test -s blast.out; grep -F 'ctg1' blast.out >/dev/null; rm -rf \"$tmp\" /tmp/taf-maker-makeblastdb.log /tmp/taf-maker-blastn.log"]
