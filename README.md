@@ -1,68 +1,69 @@
-# maker
+# MAKER
 
-`maker` packages the MAKER 3 genome annotation pipeline for TAFFISH.
+MAKER combines gene predictions and evidence alignments into GFF3 annotations for eukaryotic genomes.
 
-Package identity:
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-- name: `maker`
-- command: `taf-maker`
-- kind: `tool`
-- version: `3.01.04-r1`
-- TAFFISH app license: Apache-2.0
-- upstream: <https://github.com/Yandell-Lab/maker>
+**TAFFISH Tool** · `maker` · `3.01.04-r1` · [Upstream](https://github.com/Yandell-Lab/maker) · [TAFFISH Hub](https://taffish.github.io/en/apps/maker/3.01.04-r1/)
 
-## What This App Packages
+**[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-This app wraps MAKER `3.01.04`, a legacy but still widely used annotation
-pipeline that combines evidence alignments, repeat masking, and ab initio gene
-prediction into GFF3 genome annotations.
+## Installation
 
-The runtime is built from the Bioconda `maker=3.01.04=pl5321h7b50bb2_0`
-package because MAKER is an old Perl pipeline with many CPAN and external
-program dependencies. The Bioconda package provides a reproducible installed
-runtime rather than relying on MAKER's interactive installer or remote CPAN
-downloads during TAFFISH runs.
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-## Scope
+Container platforms: `linux/amd64`.
 
-This app supports:
+> **Before installation:** Check the [component and data terms](#license-and-citation) for this release. The packaging license does not replace those terms.
 
-- MAKER command lines using `maker`, including `maker -CTL` and normal
-  control-file based runs.
-- MAKER helper commands such as `fasta_merge`, `gff3_merge`, `maker2zff`,
-  `maker_map_ids`, `maker_functional_fasta`, and `maker_functional_gff`.
-- Packaged runtime dependencies from Bioconda, including BLAST+, Exonerate,
-  RepeatMasker, RMBlast, SNAP, AUGUSTUS, MPICH, Perl, BioPerl, and required
-  Perl modules.
-- MPI-style invocation through `mpiexec ... maker` when the selected container
-  backend and host environment allow it.
+```sh
+taf update
+taf install maker 3.01.04-r1
+```
 
-This app does not:
+## Data and Databases
 
-- Bundle user genomes, evidence FASTA/GFF3 files, trained predictor models, or
-  project-specific configuration.
-- Bundle production RepeatMasker libraries such as RepBase or full DFam
-  releases.
-- Bundle optional non-free/commercial predictors such as GeneMark or FGENESH.
-- Replace scientific validation of a real eukaryotic genome annotation run.
-- Claim native `linux/arm64` support.
+<details>
+<summary>Resources, Databases, and Platform</summary>
 
-## Container Contents
+The Bioconda MAKER package is currently available for `linux-64`, so this
+TAFFISH app publishes `linux/amd64` only. Docker and Podman runs embed
+`--platform linux/amd64` in `src/main.taf`; arm64 hosts may use amd64 emulation,
+but this is not native arm64 support.
 
-- `maker`: default MAKER pipeline entrypoint.
-- `maker -CTL`: creates `maker_opts.ctl`, `maker_bopts.ctl`, and
-  `maker_exe.ctl` in the current working directory.
-- `fasta_merge`, `gff3_merge`: MAKER datastore merge helpers.
-- `maker2zff`, `maker2eval_gtf`, `maker2jbrowse`, `maker2wap`: conversion and
-  downstream integration helpers.
-- `maker_functional_fasta`, `maker_functional_gff`, `maker_map_ids`:
-  post-processing helpers.
-- `blastn`, `blastx`, `tblastx`, `makeblastdb`: BLAST+ tools.
-- `exonerate`: evidence alignment dependency.
-- `RepeatMasker`, `rmblastn`: repeat masking runtime; production libraries are
-  not bundled.
-- `snap`, `augustus`, `etraining`: ab initio prediction helpers.
-- `mpiexec`: MPI launcher from MPICH.
+Large or restricted data are not bundled:
+
+- production RepeatMasker libraries, RepBase, and full DFam releases;
+- input genomes and evidence files;
+- trained SNAP HMMs or custom AUGUSTUS species models;
+- optional GeneMark/FGENESH installations;
+- project-specific JBrowse/Apollo deployments.
+
+For files outside the current working tree, mount the directory explicitly:
+
+```sh
+TAFFISH_DOCKER_RUN_ARGS="-v /data/project:/data/project:rw" \
+  TAFFISH_CONTAINER_BACKEND=docker \
+  taf-maker -- \
+    /data/project/maker_opts.ctl \
+    /data/project/maker_bopts.ctl \
+    /data/project/maker_exe.ctl
+```
+
+Use `TAFFISH_PODMAN_RUN_ARGS` for Podman and `TAFFISH_APPTAINER_RUN_ARGS` for
+Apptainer.
+
+</details>
+
+## Quick Start
+
+Use an empty writable directory so the generated MAKER control files stay separate from existing settings.
+
+```sh
+taf-maker-v3.01.04-r1 -- -CTL
+```
+
+Review `maker_opts.ctl`, `maker_bopts.ctl` and `maker_exe.ctl` in the working directory. This step generates configuration files only.
 
 ## Usage
 
@@ -100,7 +101,7 @@ taf-maker maker2zff annotations.gff3
 taf-maker maker_map_ids --help
 ```
 
-## Command Mode
+### Command Mode
 
 TAFFISH tool apps normally support automatic command mode. For non-option
 leading commands, `taf-maker <COMMAND> ...` runs that executable inside the
@@ -112,7 +113,17 @@ passing option-leading arguments to the default `maker` command.
 Use `taf-maker maker ...` when you want to spell the upstream command
 explicitly, and use `taf-maker mpiexec ... maker ...` for MPI launches.
 
-## Inputs
+### TAFFISH help
+
+```sh
+taf-maker-v3.01.04-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/maker/3.01.04-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Inputs
 
 | Input | Meaning | Notes |
 | --- | --- | --- |
@@ -123,7 +134,7 @@ explicitly, and use `taf-maker mpiexec ... maker ...` for MPI launches.
 | `est=`, `protein=`, `model_gff=`, `pred_gff=` | Evidence or prior annotations | Use files visible inside the selected container backend. |
 | Repeat libraries | RepeatMasker data | Production repeat libraries are external data and should be provided deliberately. |
 
-## Output Notes
+### Output Notes
 
 MAKER writes a run directory named from the genome or selected base name, for
 example `genome.maker.output/`. Important outputs commonly include:
@@ -136,36 +147,90 @@ example `genome.maker.output/`. Important outputs commonly include:
 
 Use `gff3_merge` and `fasta_merge` to collect datastore outputs after a run.
 
-## Resources, Databases, and Platform
+## Technical Details
 
-The Bioconda MAKER package is currently available for `linux-64`, so this
-TAFFISH app publishes `linux/amd64` only. Docker and Podman runs embed
-`--platform linux/amd64` in `src/main.taf`; arm64 hosts may use amd64 emulation,
-but this is not native arm64 support.
+Release: [v3.01.04-r1](https://github.com/taffish/maker/tree/v3.01.04-r1) · [Package manifest](https://github.com/taffish/maker/blob/6944bf539581c85f4e3879d3e820d8fc9dd4c8a2/taffish.toml) · Image: `ghcr.io/taffish/maker:3.01.04-r1`
 
-Large or restricted data are not bundled:
+<details>
+<summary>Package overview</summary>
 
-- production RepeatMasker libraries, RepBase, and full DFam releases;
-- input genomes and evidence files;
-- trained SNAP HMMs or custom AUGUSTUS species models;
-- optional GeneMark/FGENESH installations;
-- project-specific JBrowse/Apollo deployments.
+`maker` packages the MAKER 3 genome annotation pipeline for TAFFISH.
 
-For files outside the current working tree, mount the directory explicitly:
+Package identity:
 
-```sh
-TAFFISH_DOCKER_RUN_ARGS="-v /data/project:/data/project:rw" \
-  TAFFISH_CONTAINER_BACKEND=docker \
-  taf-maker -- \
-    /data/project/maker_opts.ctl \
-    /data/project/maker_bopts.ctl \
-    /data/project/maker_exe.ctl
-```
+- name: `maker`
+- command: `taf-maker`
+- kind: `tool`
+- version: `3.01.04-r1`
+- TAFFISH app license: Apache-2.0
+- upstream: <https://github.com/Yandell-Lab/maker>
 
-Use `TAFFISH_PODMAN_RUN_ARGS` for Podman and `TAFFISH_APPTAINER_RUN_ARGS` for
-Apptainer.
+</details>
 
-## Boundaries
+<details>
+<summary>What This App Packages</summary>
+
+This app wraps MAKER `3.01.04`, a legacy but still widely used annotation
+pipeline that combines evidence alignments, repeat masking, and ab initio gene
+prediction into GFF3 genome annotations.
+
+The runtime is built from the Bioconda `maker=3.01.04=pl5321h7b50bb2_0`
+package because MAKER is an old Perl pipeline with many CPAN and external
+program dependencies. The Bioconda package provides a reproducible installed
+runtime rather than relying on MAKER's interactive installer or remote CPAN
+downloads during TAFFISH runs.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+This app supports:
+
+- MAKER command lines using `maker`, including `maker -CTL` and normal
+  control-file based runs.
+- MAKER helper commands such as `fasta_merge`, `gff3_merge`, `maker2zff`,
+  `maker_map_ids`, `maker_functional_fasta`, and `maker_functional_gff`.
+- Packaged runtime dependencies from Bioconda, including BLAST+, Exonerate,
+  RepeatMasker, RMBlast, SNAP, AUGUSTUS, MPICH, Perl, BioPerl, and required
+  Perl modules.
+- MPI-style invocation through `mpiexec ... maker` when the selected container
+  backend and host environment allow it.
+
+This app does not:
+
+- Bundle user genomes, evidence FASTA/GFF3 files, trained predictor models, or
+  project-specific configuration.
+- Bundle production RepeatMasker libraries such as RepBase or full DFam
+  releases.
+- Bundle optional non-free/commercial predictors such as GeneMark or FGENESH.
+- Replace scientific validation of a real eukaryotic genome annotation run.
+- Claim native `linux/arm64` support.
+
+</details>
+
+<details>
+<summary>Container Contents</summary>
+
+- `maker`: default MAKER pipeline entrypoint.
+- `maker -CTL`: creates `maker_opts.ctl`, `maker_bopts.ctl`, and
+  `maker_exe.ctl` in the current working directory.
+- `fasta_merge`, `gff3_merge`: MAKER datastore merge helpers.
+- `maker2zff`, `maker2eval_gtf`, `maker2jbrowse`, `maker2wap`: conversion and
+  downstream integration helpers.
+- `maker_functional_fasta`, `maker_functional_gff`, `maker_map_ids`:
+  post-processing helpers.
+- `blastn`, `blastx`, `tblastx`, `makeblastdb`: BLAST+ tools.
+- `exonerate`: evidence alignment dependency.
+- `RepeatMasker`, `rmblastn`: repeat masking runtime; production libraries are
+  not bundled.
+- `snap`, `augustus`, `etraining`: ab initio prediction helpers.
+- `mpiexec`: MPI launcher from MPICH.
+
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 This is a tool app for the legacy MAKER pipeline. It keeps MAKER's control-file
 model and helper commands intact. It is not a TAFFISH flow with a simplified
@@ -177,20 +242,10 @@ If a future TAFFISH eukaryotic annotation flow uses MAKER, that flow should
 declare its own input/output contract and call this exact MAKER app as one
 tool, rather than changing this app into a workflow wrapper.
 
-## Troubleshooting
+</details>
 
-- If MAKER cannot see an input file, mount the host directory into Docker,
-  Podman, or Apptainer and use the mounted path in the control files.
-- If repeat masking fails, check the RepeatMasker library configuration and
-  the paths in `maker_exe.ctl`.
-- If SNAP or AUGUSTUS predictor steps fail, confirm that trained models or
-  species names exist for the organism and are visible inside the container.
-- If MPI runs fail or hang, first test the same control files with a single
-  `maker` process, then check the backend-specific MPI/container settings.
-- If you need GeneMark or FGENESH, install or mount those tools separately and
-  edit `maker_exe.ctl`; they are not bundled here.
-
-## Testing
+<details>
+<summary>Testing</summary>
 
 The smoke test covers:
 
@@ -205,7 +260,26 @@ RepeatMasker libraries or other external resources. Full scientific validation
 should use representative genome, evidence, repeat library, and predictor model
 inputs.
 
+</details>
+
+## Troubleshooting
+
+- If MAKER cannot see an input file, mount the host directory into Docker,
+  Podman, or Apptainer and use the mounted path in the control files.
+- If repeat masking fails, check the RepeatMasker library configuration and
+  the paths in `maker_exe.ctl`.
+- If SNAP or AUGUSTUS predictor steps fail, confirm that trained models or
+  species names exist for the organism and are visible inside the container.
+- If MPI runs fail or hang, first test the same control files with a single
+  `maker` process, then check the backend-specific MPI/container settings.
+- If you need GeneMark or FGENESH, install or mount those tools separately and
+  edit `maker_exe.ctl`; they are not bundled here.
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: Academic/non-commercial MAKER terms; Artistic-2.0 or GPL terms stated upstream; commercial use requires a separate upstream license; bundled dependencies keep their own licenses.
 
 TAFFISH app packaging: Apache-2.0.
 
@@ -226,3 +300,7 @@ Useful upstream links:
 
 - MAKER GitHub: <https://github.com/Yandell-Lab/maker>
 - MAKER 3.01.04 tag: <https://github.com/Yandell-Lab/maker/tree/Version_3.01.04>
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
