@@ -8,6 +8,16 @@ MAKER combines gene predictions and evidence alignments into GFF3 annotations fo
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+MAKER 3.01.04 provides the `maker` genome annotation pipeline for Linux amd64. Pass a helper name after the launcher to select one of these common export and annotation tools.
+
+- **Export and conversion** — `fasta_merge` and `gff3_merge` combine results. `maker2zff` and `maker2jbrowse` convert outputs for other software.
+- **Identifiers and descriptions** — `maker_map_ids`, `maker_functional_fasta` and `maker_functional_gff` manage feature IDs and functional descriptions.
+- **Additional helpers** — `maker2eval_gtf` and `ipr_update_gff` are included alongside BLAST+, Exonerate, RepeatMasker, RMBlast, SNAP, AUGUSTUS and MPICH.
+
+Production repeat libraries, project data, trained SNAP models, custom AUGUSTUS models, GeneMark and FGENESH are separate.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
