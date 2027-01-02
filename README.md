@@ -2,9 +2,14 @@
 
 MAKER combines gene predictions and evidence alignments into GFF3 annotations for eukaryotic genomes.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+MAKER is developed by the [MAKER project](https://github.com/Yandell-Lab/maker). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `maker` · `3.01.04-r1` · [Upstream](https://github.com/Yandell-Lab/maker) · [TAFFISH Hub](https://taffish.github.io/en/apps/maker/3.01.04-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `maker` · `3.01.04-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/maker/3.01.04-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/maker) and [GHCR](https://github.com/taffish/maker/pkgs/container/maker).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
